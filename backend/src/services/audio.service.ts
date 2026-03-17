@@ -99,10 +99,11 @@ export class AudioService {
         const transcriptionResult = await this.transcribeAudioFromUrl(audioUrl);
         transcript = transcriptionResult.transcript;
       } else if (!this.apiKey) {
-        logger.warn('Using mock transcription - OND_MEDIA_KEY not configured');
-        transcript = '[Mock transcription - Configure OND_MEDIA_KEY for real transcription] Today I worked on my project and made good progress.';
+        logger.warn('OND_MEDIA_KEY not configured - transcription unavailable');
+        throw new Error('Transcription service is not configured. Please contact support.');
       } else {
-        transcript = '[Audio uploaded but transcription requires Cloudinary URL]';
+        logger.warn('Cloudinary not configured - transcription requires a hosted audio URL');
+        throw new Error('Audio storage is not configured. Transcription requires Cloudinary to be set up.');
       }
       
       const duration = cloudinaryResult?.duration;

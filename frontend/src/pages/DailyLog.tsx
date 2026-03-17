@@ -87,7 +87,8 @@ export default function DailyLog() {
   useEffect(() => {
     const checkBackend = async () => {
       try {
-        const response = await fetch('/health', { method: 'GET' });
+        const apiBase = import.meta.env.VITE_API_URL || '';
+        const response = await fetch(`${apiBase}/health`, { method: 'GET' });
         setBackendAvailable(response.ok);
       } catch {
         setBackendAvailable(false);

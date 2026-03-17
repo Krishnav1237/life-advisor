@@ -3,6 +3,7 @@ import { ChatMessage, IChatMessage } from '../models/ChatMessage';
 import { logger } from '../utils/logger';
 import mongoose from 'mongoose';
 import crypto from 'crypto';
+import { aiService } from './ai.service';
 
 /**
  * OnDemand Chat API configuration
@@ -203,15 +204,21 @@ export class ChatService {
     sessionId: string
   ): Promise<OnDemandChatResponse> {
     if (!this.apiKey) {
-      // Return mock response for development when API key is not configured
-      logger.warn('Using mock chat response - OND_CHAT_KEY not configured');
-      return {
-        id: `mock_${Date.now()}`,
-        message: '[Mock response - Configure OND_CHAT_KEY for real AI responses] I received your message and would respond here.',
-        role: 'assistant',
-        created: Date.now(),
-        model: 'mock',
-      };
+      // Fall back to Gemini when OND_CHAT_KEY is not configured
+      logger.warn('OND_CHAT_KEY not configured - falling back to Gemini for chat');
+      try {
+        const responseText = await aiService.generateChatResponse(messages);
+        return {
+          id: `gemini_${Date.now()}`,
+          message: responseText,
+          role: 'assistant',
+          created: Date.now(),
+          model: 'gemini',
+        };
+      } catch (error) {
+        logger.error('Gemini fallback also failed for chat:', error);
+        throw new Error('AI chat service is currently unavailable. Please try again later.');
+      }
     }
 
     try {
