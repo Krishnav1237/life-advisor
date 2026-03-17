@@ -791,7 +791,7 @@ Write a narrative that:
   /**
    * Generate chat response using AI
    */
-  private async generateChatResponse(
+  async generateChatResponse(
     messages: Array<{ role: string; content: string }>
   ): Promise<string> {
     try {
@@ -822,8 +822,7 @@ Be warm, supportive, and non-judgmental. Ask thoughtful follow-up questions when
    */
   private async callGeminiApi(prompt: string): Promise<string> {
     if (!this.geminiApiKey) {
-      logger.warn('GEMINI_KEY not configured, using placeholder response');
-      return '[Placeholder response - configure GEMINI_KEY for real AI responses]';
+      throw new Error('AI service is not configured');
     }
 
     try {
